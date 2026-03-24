@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Jogo Mágico de Matemática! 🌈 Todas as Operações</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Comic+Neue:wght@700&family=Fredoka:wght@500;700&display=swap');
+
+    body {
+      margin: 0;
+      font-family: 'Comic Neue', cursive;
+      background: linear-gradient(135deg, #a1c4fd, #c2e9fb);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      color: #333;
+      overflow-x: hidden;
+    }
+
+    h1 {
+      font-size: 3.1rem;
+      color: #e91e63;
+      text-shadow: 3px 3px 0 #fff, 5px 5px 0 #ffd700;
+      margin: 20px 0 10px;
+      text-align: center;
+    }
+
+    #character {
+      font-size: 7.5rem;
+      margin: 10px 0;
+      transition: transform 0.4s;
+    }
+    #character.happy { transform: scale(1.25) rotate(12deg); }
+    #character.sad   { transform: scale(0.85) rotate(-12deg); }
+
+    #game {
+      background: white;
+      border-radius: 30px;
+      padding: 25px 30px;
+      box-shadow: 0 15px 40px rgba(0,0,0,0.2);
+      text-align: center;
+      max-width: 520px;
+      width: 92%;
+      margin: 15px;
+    }
+
+    #objects {
+      font-size: 3.8rem;
+      min-height: 120px;
+      margin: 20px 0;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+      line-height: 1.05;
+    }
+
+    .option {
+      font-size: 3.4rem;
+      background: #fff176;
+      border: 6px solid #ffb300;
+      border-radius: 25px;
+      width: 105px;
+      height: 105px;
+      margin: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.25s;
+      box-shadow: 0 8px 0 #ef6c00;
+    }
+    .option:hover {
+      transform: translateY(-8px);
+      box-shadow: 0 14px 0 #ef6c00;
+    }
+
+    #message {
+      font-size: 2.3rem;
+      min-height: 70px;
+      margin: 20px 0;
+      font-weight: bold;
+    }
+
+    #score {
+      font-size: 1.9rem;
+      color: #4caf50;
+      margin: 12px 0;
+    }
+
+    button {
+      font-size: 1.7rem;
+      padding: 14px 32px;
+      margin: 12px;
+      border: none;
+      border-radius: 999px;
+      background: #4caf50;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #2e7d32;
+      transition: all 0.2s;
+    }
+    button:hover { transform: translateY(-4px); box-shadow: 0 10px 0 #2e7d32; }
+    button:active  { transform: translateY(2px);  box-shadow: 0 4px 0 #2e7d32; }
+
+    .star {
+      position: absolute;
+      font-size: 2.8rem;
+      color: gold;
+      pointer-events: none;
+      animation: fall 3.2s linear forwards;
+    }
+
+    @keyframes fall {
+      0%   { transform: translateY(-100vh) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(100vh) rotate(720deg); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Jogo Mágico de Matemática! 🌈</h1>
+  <div id="character">😊</div>
+
+  <div id="game">
+    <div id="score">Pontos: <span id="points">0</span> ⭐</div>
+    <div id="question" style="font-size:2.1rem; margin:20px 0; min-height:70px;"></div>
+    <div id="objects"></div>
+    <div id="options"></div>
+    <div id="message"></div>
+    <button id="nextBtn" style="display:none;">Próximo! ➡️</button>
+  </div>
+
+  <script>
+    const character = document.getElementById('character');
+    const questionEl = document.getElementById('question');
+    const objectsEl  = document.getElementById('objects');
+    const optionsEl  = document.getElementById('options');
+    const messageEl  = document.getElementById('message');
+    const pointsEl   = document.getElementById('points');
+    const nextBtn    = document.getElementById('nextBtn');
+
+    let points = 0;
+
+    const emojis = ['🍎','🍓','🍰','🍉','🍕','🍭','⭐','❤️','🎈','🦄','🐶','🐱','🐰','🦊','🦁','🐥','🦋','🍒'];
+
+    function randomEmoji() {
+      return emojis[Math.floor(Math.random() * emojis.length)];
+    }
+
+    function createStars(count = 8) {
+      for (let i = 0; i < count; i++) {
+        const star = document.createElement('div');
+        star.className = 'star';
+        star.textContent = '✨';
+        star.style.left = Math.random() * 100 + 'vw';
+        star.style.animationDelay = Math.random() * 1.2 + 's';
+        document.body.appendChild(star);
+        setTimeout(() => star.remove(), 4200);
+      }
+    }
+
+    function showHappy() {
+      character.textContent = '🥳🎉';
+      character.className = 'happy';
+      messageEl.textContent = 'ACERTOU! Que esperto! 🌟';
+      messageEl.style.color = '#4caf50';
+      createStars();
+      setTimeout(() => {
+        character.textContent = '😊';
+        character.className = '';
+      }, 1600);
+    }
+
+    function showSad() {
+      character.textContent = '😢';
+      character.className = 'sad';
+      messageEl.textContent = 'Quase! Tenta de novo!';
+      messageEl.style.color = '#f44336';
+      setTimeout(() => {
+        character.textContent = '😊';
+        character.className = '';
+        messageEl.textContent = '';
+      }, 1600);
+    }
+
+    function generateCountingGame() {
+      const num = Math.floor(Math.random() * 8) + 3;
+      questionEl.textContent = `Quantos tem aqui?`;
+
+      objectsEl.innerHTML = '';
+      for (let i = 0; i < num; i++) {
+        const span = document.createElement('span');
+        span.textContent = randomEmoji();
+        objectsEl.appendChild(span);
+      }
+
+      const correct = num;
+      const options = [correct];
+      while (options.length < 3) {
+        let wrong = Math.floor(Math.random() * 12) + 1;
+        if (wrong !== correct && !options.includes(wrong)) options.push(wrong);
+      }
+      options.sort(() => Math.random() - 0.5);
+
+      optionsEl.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt === correct, 2);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function generateAdditionGame() {
+      const a = Math.floor(Math.random() * 5) + 1;
+      const b = Math.floor(Math.random() * 5) + 1;
+      questionEl.textContent = `Quanto é ${a} + ${b} ?`;
+
+      objectsEl.innerHTML = '<div style="font-size:3.5rem; margin:0 15px; align-self:center;">+</div>';
+
+      const groupA = document.createElement('div'); groupA.style.display='flex'; groupA.style.gap='10px';
+      for (let i = 0; i < a; i++) { const span = document.createElement('span'); span.textContent = randomEmoji(); groupA.appendChild(span); }
+      const groupB = document.createElement('div'); groupB.style.display='flex'; groupB.style.gap='10px';
+      for (let i = 0; i < b; i++) { const span = document.createElement('span'); span.textContent = randomEmoji(); groupB.appendChild(span); }
+
+      objectsEl.append(groupA, groupB);
+
+      const correct = a + b;
+      const options = [correct];
+      while (options.length < 3) {
+        let wrong = Math.floor(Math.random() * 12) + 1;
+        if (wrong !== correct && !options.includes(wrong)) options.push(wrong);
+      }
+      options.sort(() => Math.random() - 0.5);
+
+      optionsEl.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt === correct, 3);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function generateSubtractionGame() {
+      const total = Math.floor(Math.random() * 6) + 5;
+      const tirar = Math.floor(Math.random() * 4) + 1;
+      const result = total - tirar;
+
+      questionEl.textContent = `Quanto sobra? ${total} − ${tirar}`;
+
+      objectsEl.innerHTML = '';
+      for (let i = 0; i < total; i++) {
+        const span = document.createElement('span');
+        span.textContent = randomEmoji();
+        objectsEl.appendChild(span);
+      }
+
+      const minus = document.createElement('div');
+      minus.style.fontSize = '3.5rem'; minus.style.margin = '0 15px'; minus.style.alignSelf = 'center';
+      minus.textContent = '−';
+      objectsEl.appendChild(minus);
+
+      for (let i = 0; i < tirar; i++) {
+        const span = document.createElement('span');
+        span.textContent = '❌';
+        span.style.opacity = '0.7';
+        objectsEl.appendChild(span);
+      }
+
+      const correct = result;
+      const options = [correct];
+      while (options.length < 3) {
+        let wrong = Math.floor(Math.random() * 8);
+        if (wrong !== correct && !options.includes(wrong)) options.push(wrong);
+      }
+      options.sort(() => Math.random() - 0.5);
+
+      optionsEl.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt === correct, 3);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function generateMultiplicationGame() {
+      const a = Math.floor(Math.random() * 3) + 2;
+      const b = Math.floor(Math.random() * 3) + 2;
+      questionEl.textContent = `Quanto é ${a} × ${b} ?`;
+
+      objectsEl.innerHTML = '<div style="font-size:3.5rem; margin:0 15px; align-self:center;">×</div>';
+
+      const groupA = document.createElement('div');
+      groupA.style.display = 'flex';
+      groupA.style.gap = '12px';
+      groupA.style.flexWrap = 'wrap';
+      groupA.style.maxWidth = '180px';
+      for (let i = 0; i < a; i++) {
+        const col = document.createElement('div');
+        col.style.display = 'flex';
+        col.style.flexDirection = 'column';
+        col.style.gap = '8px';
+        for (let j = 0; j < b; j++) {
+          const span = document.createElement('span');
+          span.textContent = randomEmoji();
+          col.appendChild(span);
+        }
+        groupA.appendChild(col);
+      }
+
+      objectsEl.append(groupA);
+
+      const correct = a * b;
+      const options = [correct];
+      while (options.length < 3) {
+        let wrong = Math.floor(Math.random() * 13) + 2;
+        if (wrong !== correct && !options.includes(wrong)) options.push(wrong);
+      }
+      options.sort(() => Math.random() - 0.5);
+
+      optionsEl.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt === correct, 4);
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function generateDivisionGame() {
+      const divisor = Math.floor(Math.random() * 3) + 2;   // 2, 3 ou 4
+      const quotient = Math.floor(Math.random() * 5) + 2;  // 2 a 6
+      const dividend = divisor * quotient;
+
+      questionEl.innerHTML = `🍭 <strong>${dividend}</strong> balas para <strong>${divisor}</strong> amigos.<br>Quantas balas cada amigo ganha?`;
+
+      objectsEl.innerHTML = '';
+      for (let i = 0; i < dividend; i++) {
+        const span = document.createElement('span');
+        span.textContent = '🍭';
+        objectsEl.appendChild(span);
+      }
+
+      // Mostra os amigos
+      const friendsDiv = document.createElement('div');
+      friendsDiv.style.margin = '15px 0';
+      friendsDiv.style.fontSize = '3rem';
+      friendsDiv.innerHTML = '👦 '.repeat(divisor);
+      objectsEl.appendChild(friendsDiv);
+
+      const correct = quotient;
+      const options = [correct];
+      while (options.length < 3) {
+        let wrong = Math.floor(Math.random() * 9) + 1;
+        if (wrong !== correct && !options.includes(wrong)) options.push(wrong);
+      }
+      options.sort(() => Math.random() - 0.5);
+
+      optionsEl.innerHTML = '';
+      options.forEach(opt => {
+        const btn = document.createElement('div');
+        btn.className = 'option';
+        btn.textContent = opt;
+        btn.onclick = () => checkAnswer(opt === correct, 5); // mais pontos na divisão
+        optionsEl.appendChild(btn);
+      });
+    }
+
+    function checkAnswer(isCorrect, pointsGain) {
+      if (isCorrect) {
+        points += pointsGain;
+        pointsEl.textContent = points;
+        showHappy();
+        nextBtn.style.display = 'inline-block';
+      } else {
+        showSad();
+      }
+    }
+
+    function nextQuestion() {
+      nextBtn.style.display = 'none';
+      objectsEl.innerHTML = '';
+      optionsEl.innerHTML = '';
+      messageEl.textContent = '';
+
+      const mode = Math.floor(Math.random() * 5); // 0 a 4
+      if (mode === 0) generateCountingGame();
+      else if (mode === 1) generateAdditionGame();
+      else if (mode === 2) generateSubtractionGame();
+      else if (mode === 3) generateMultiplicationGame();
+      else generateDivisionGame();
+    }
+
+    nextBtn.onclick = nextQuestion;
+
+    // Começa o jogo com todas as operações!
+    nextQuestion();
+  </script>
+
+</body>
+</html>
