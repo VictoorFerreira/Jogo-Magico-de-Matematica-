@@ -1,1 +1,1 @@
-# Jogo-M-gico-de-Matem-tica-
+# Jogo-Magico-de-Matematica-
